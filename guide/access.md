@@ -69,6 +69,18 @@ https://init.nstsdc.org
 
 Log in with your GitHub account. NST Init handles creating the Deployment, Service, and Ingress for you — you just provide the container image and a name.
 
+## Accounts and permissions
+
+Linux accounts on every node are managed from nst-n1 with [grantctl](https://github.com/nst-sdc/grantctl). Ask a cluster admin for an account; don't create users by hand.
+
+| Group | SSH | sudo | kubectl |
+|---|---|---|---|
+| Admins | All nodes | Passwordless, all nodes | Yes |
+| Instructors | All nodes, password login | Yes | Yes (via the `instructors` group on nst-n1) |
+| Students | nst-n1 only, password login (plus nodes they're explicitly granted, e.g. nst-n6 for GPU work) | No | Through NST Init or Rancher; ask an admin for namespace access |
+
+Other nodes are reached from nst-n1, for example `ssh nst-n6`.
+
 ## Running commands on all nodes
 
 On nst-n1 there is a utility script called `allnodes` that runs a command on every node in the cluster:

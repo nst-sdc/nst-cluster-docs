@@ -10,7 +10,7 @@ The registry is available as a NodePort service:
 nst-n1:30500
 ```
 
-It is in the `exekute` namespace.
+It runs as the `dockage-registry` deployment in the `agent-deployments` namespace.
 
 ## Pushing images
 
@@ -44,8 +44,8 @@ spec:
 
 ```bash
 # Check registry status
-kubectl -n exekute get pods
-kubectl -n exekute get svc registry
+kubectl -n agent-deployments get pods
+kubectl -n agent-deployments get svc dockage-registry
 ```
 
 The service exposes port 5000 internally, mapped to NodePort 30500.

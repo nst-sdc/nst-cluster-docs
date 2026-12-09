@@ -4,20 +4,32 @@ Helm is the package manager for Kubernetes. These are the Helm releases currentl
 
 ## Installed releases
 
-| Release | Namespace | Chart | App Version | Installed |
-|---|---|---|---|---|
-| traefik | kube-system | traefik-37.1.1 | v3.5.1 | 2025-12-25 |
-| traefik-crd | kube-system | traefik-crd-37.1.1 | v3.5.1 | 2025-12-25 |
-| cert-manager | cert-manager | cert-manager-v1.19.2 | v1.19.2 | 2025-12-31 |
-| rancher | cattle-system | rancher-2.13.1 | v2.13.1 | 2025-12-31 |
-| rancher-webhook | cattle-system | rancher-webhook-108.0.1 | 0.9.1 | 2025-12-31 |
-| fleet | cattle-fleet-system | fleet-108.0.1 | 0.14.1 | 2025-12-31 |
-| fleet-crd | cattle-fleet-system | fleet-crd-108.0.1 | 0.14.1 | 2025-12-31 |
-| fleet-agent-local | cattle-fleet-local-system | fleet-agent-local | — | 2025-12-31 |
-| rancher-turtles | cattle-turtles-system | rancher-turtles-108.0.1 | 0.25.1 | 2025-12-31 |
-| system-upgrade-controller | cattle-system | system-upgrade-controller-108.0.0 | v0.17.0 | 2025-12-31 |
+As of 9 December 2026 (`helm list -A`):
 
-JupyterHub is also installed via Helm but may not appear in `helm list` if it was installed with a different kubeconfig context.
+| Release | Namespace | Chart | Status |
+|---|---|---|---|
+| traefik | kube-system | traefik-40.1.5 (Traefik 3.7) | deployed |
+| traefik-crd | kube-system | traefik-crd-40.1.5 | deployed |
+| cert-manager | cert-manager | cert-manager-v1.19.2 | deployed |
+| rancher | cattle-system | rancher-2.15.2 | deployed |
+| rancher-webhook | cattle-system | rancher-webhook-110.0.3 | deployed |
+| system-upgrade-controller | cattle-system | system-upgrade-controller-110.0.0 | deployed |
+| fleet | cattle-fleet-system | fleet-110.0.2 (Fleet 0.16.2) | deployed |
+| fleet-crd | cattle-fleet-system | fleet-crd-110.0.2 | deployed |
+| fleet-agent-local | cattle-fleet-local-system | fleet-agent-local | deployed |
+| rancher-turtles | cattle-turtles-system | rancher-turtles-110.0.2 | pending-upgrade |
+| sealed-secrets | kube-system | sealed-secrets-2.22.0 | deployed |
+| my-headlamp | kube-system | headlamp-0.46.0 | deployed |
+| longhorn | longhorn-system | longhorn-1.12.0 | failed (release record only; Longhorn itself is running) |
+| gpu-operator | gpu-operator-resources | gpu-operator-v25.10.0 | deployed |
+| hami | hami-system | hami-2.9.0 | deployed |
+| keda | keda | keda-2.21.0 | deployed |
+| http-add-on | keda | keda-add-ons-http-0.16.0 | deployed |
+| kube-prometheus-stack | monitoring | kube-prometheus-stack-94.5.0 | deployed |
+| loki | monitoring | loki-stack-2.10.3 | deployed |
+| postgres-exporter | monitoring | prometheus-postgres-exporter-8.3.0 | deployed |
+| zulip | zulip-demo | zulip-2.3.0 | deployed |
+| opensource-tracker-k8s | opensource-tracker | opensource-tracker-k8s (git) | deployed |
 
 ## Useful Helm commands
 
@@ -63,7 +75,6 @@ Currently configured repositories:
 |---|---|
 | jetstack | https://charts.jetstack.io |
 | rancher-stable | https://releases.rancher.com/server-charts/stable |
-| jupyterhub | https://jupyterhub.github.io/helm-chart/ |
 
 ## Notes
 
