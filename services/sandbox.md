@@ -1,5 +1,9 @@
 # Student Sandbox System (v2)
 
+::: warning Retired
+The Student Sandbox is not running on the cluster as of December 2026. This page is kept for reference. See the [Apps & Services Directory](/services/directory) for what's live.
+:::
+
 A self-service cloud platform that gives students isolated Linux containers on the NST K3s cluster. Students choose their image, compute tier, and storage — then SSH in and deploy. Think mini-EC2 instances, running on campus infrastructure.
 
 **Repo:** [github.com/nst-sdc/nst-sandbox](https://github.com/nst-sdc/nst-sandbox) (branch: `v2`)

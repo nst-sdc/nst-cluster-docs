@@ -15,30 +15,22 @@ nst-n1 (cloudflared daemon)
    ├── :80  → Traefik → Ingress rules → Services → Pods
    ├── :443 → Traefik → Rancher (TLS)
    |
-   └── Playit.gg tunnel → :32565 → Minecraft (raw TCP)
+   └── Minecraft (raw TCP) → ServiceLB :25565 on node IPs (LAN)
 ```
 
 All public traffic enters through a single Cloudflare Tunnel running on `nst-n1`. This means the cluster needs no static public IP and no router port-forwarding. Cloudflare handles DNS, DDoS protection, and edge caching. The tunnel connects to `cloudflared` on nst-n1, which forwards traffic to the local Traefik ingress controller.
 
 Traefik examines the `Host` header of each HTTP request and routes it to the correct Kubernetes service based on Ingress rules.
 
-For non-HTTP protocols (like Minecraft's raw TCP), a separate game tunnel service (Playit.gg) is used, since Cloudflare Tunnel does not support arbitrary public TCP.
+Cloudflare Tunnel does not carry arbitrary public TCP, so non-HTTP services (Minecraft, MongoDB, the registry) are exposed on node IPs through NodePort or ServiceLB and are reachable from the campus LAN only.
 
 ## Nodes
 
-The cluster has five physical machines on the campus network.
+The cluster has eleven physical machines on the campus network: one control plane (nst-n1), eight CPU workers and two GPU workers (nst-n6, nst-n7). nst-n2 and nst-n5 are currently unreachable. See [Node Inventory](/guide/nodes) for the full table.
 
-| Node | Role | IP | RAM | Kernel |
-|---|---|---|---|---|
-| nst-n1 | Control Plane | 192.168.136.145 | 16 GB | 6.17.0-12-generic |
-| nst-n2 | Worker | 192.168.136.146 | 8 GB | 6.17.0-8-generic |
-| nst-n3 | Worker | 192.168.136.147 | 8 GB | 6.17.0-8-generic |
-| nst-n4 | Worker | 192.168.136.148 | 8 GB | 6.17.0-8-generic |
-| nst-n5 | Worker | 192.168.136.149 | 8 GB | 6.17.0-14-generic |
+Total schedulable capacity is roughly 90 CPU cores and 190 GB of RAM across the ready nodes, plus two 24 GB NVIDIA RTX PRO 4000 Blackwell GPUs.
 
-Total cluster memory: approximately 48 GB.
-
-All nodes run Ubuntu Server 25.10 with static IPs on the 192.168.136.0/20 subnet (gateway: 192.168.128.1).
+All nodes run Ubuntu 26.04.1 LTS with static IPs on the 192.168.136.0/20 subnet (gateway: 192.168.128.1).
 
 ## Kubernetes components
 
@@ -52,19 +44,20 @@ K3s is a lightweight, production-grade Kubernetes distribution. It bundles sever
 | CoreDNS | Internal DNS for service discovery |
 | metrics-server | Collects resource usage data from nodes and pods |
 | local-path-provisioner | Creates PersistentVolumes using local disk storage |
+| Longhorn | Replicated block storage across nodes (default for most apps) |
 | ServiceLB (svclb) | Emulates cloud LoadBalancer using DaemonSet pods on each node |
 
 ## How traffic flows
 
-When someone visits `whoami.nstsdc.org`:
+When someone visits `status.nstsdc.org`:
 
 1. DNS resolves `whoami.nstsdc.org` to a Cloudflare CNAME (pointing to the tunnel)
-2. Cloudflare forwards the request through the tunnel to `nst-n1:80`
-3. `cloudflared` on nst-n1 passes it to `localhost:80`
-4. Traefik receives it, checks the `Host: whoami.nstsdc.org` header
-5. Traefik finds a matching Ingress rule in the `apps` namespace
-6. The request is forwarded to the `whoami` Service
-7. The Service routes to one of the `whoami` Pods
+2. Cloudflare forwards the request through the tunnel to `nst-n1`
+3. `cloudflared` on nst-n1 passes it to Traefik
+4. Traefik receives it, checks the `Host: status.nstsdc.org` header
+5. Traefik finds a matching Ingress rule in the `gatus` namespace
+6. The request is forwarded to the `gatus` Service
+7. The Service routes to the `gatus` Pod
 8. The Pod responds, and the response travels back the same path
 
 This is the same pattern for every HTTP app on the cluster. The only things that change per app are the hostname, the Ingress rule, and the backing Service/Pod.
@@ -77,10 +70,13 @@ This is the same pattern for every HTTP app on the cluster. The only things that
 - Runs Rancher, cert-manager, Fleet, and other platform services
 - Labeled `role=control`
 
-**Workers (nst-n2 through nst-n5):**
-- Run student workloads (app pods, Jupyter notebook servers)
-- Labeled `role=compute`
-- JupyterHub is configured to schedule user pods only on these nodes
+**Workers (nst-n2 to nst-n4, nst-n7 to nst-n11):**
+- Run student, club and platform workloads
+- Older workers are labeled `role=compute`
+
+**GPU worker (nst-n6, nst-n7):**
+- One NVIDIA RTX PRO 4000 Blackwell each, shared through HAMi
+- nst-n6 is tainted `nvidia.com/gpu` so only GPU workloads land there
 
 ## Domain and DNS
 

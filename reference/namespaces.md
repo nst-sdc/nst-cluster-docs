@@ -64,64 +64,52 @@ Cluster API controller (deployed by Rancher for multi-cluster management).
 
 ### cattle-turtles-system
 
-Rancher Turtles — CAPI integration layer.
+Rancher Turtles, the CAPI integration layer.
 
-## Application namespaces
-
-### apps
-
-Shared namespace for student applications deployed via NST Init.
-
-Current workloads:
-| Deployment | Host |
-|---|---|
-| nst-init | init.nstsdc.org |
-| whoami (demo) | whoami.nstsdc.org |
-| ava-voice-detection-api | ava-voice-detection-api.nstsdc.org |
-
-### notebooks
-
-JupyterHub and user notebook servers.
-
-### overleaf
-
-Self-hosted Overleaf with MongoDB and Redis.
-
-| Pod | Type |
-|---|---|
-| overleaf | Deployment |
-| mongo-0 | StatefulSet |
-| redis-0 | StatefulSet |
-
-### minecraft
-
-Minecraft Java server.
-
-| Pod | Type |
-|---|---|
-| minecraft-0 | StatefulSet |
-
-### exekute
-
-Private container registry.
-
-| Pod | Purpose |
-|---|---|
-| registry | Docker registry (NodePort 30500) |
-
-### fleet-default
-
-Default Fleet namespace. Contains GitRepo resources and cleanup CronJobs.
-
-## Per-student namespaces
-
-Students who deploy through kubectl (rather than NST Init) may have their own namespaces:
+### Other platform namespaces
 
 | Namespace | Contents |
 |---|---|
-| khushthecoder | Snake game |
-| yashsingh045 | Portfolio, FoodKart, voice assistant |
-| yashtesting | Portfolio (testing) |
+| `longhorn-system` | Longhorn replicated storage (default StorageClass `longhorn`; also `longhorn-3x`, `longhorn-r1-local`, `longhorn-encrypted`) |
+| `gpu-operator-resources` | NVIDIA GPU Operator (drivers, device plugin, node feature discovery) |
+| `hami-system` | HAMi GPU-sharing scheduler |
+| `keda` | KEDA autoscaler and HTTP add-on (scale-to-zero) |
+| `monitoring` | kube-prometheus-stack (Prometheus, Grafana, Alertmanager), Loki, Postgres exporter |
+| `istio-system` | Istio control plane and east-west gateway |
+| `agent-deployments` | NST deployment agent and the private registry (NodePort `30500`) |
+| `gatus` | Status page |
+| `cluster-watch` | Cluster overview dashboard |
+
+## Application namespaces
+
+Each row is a namespace with public apps. See the [Apps & Services Directory](/services/directory) for URLs and status.
+
+| Namespace | Contents |
+|---|---|
+| `apps` | Shared namespace for apps deployed through NST Init (about 18 apps) |
+| `forgejo` | Forgejo Git forge and its database |
+| `zulip-demo` | Zulip (Helm) with PostgreSQL, RabbitMQ, Redis, Memcached |
+| `n8n` | n8n with PostgreSQL |
+| `overleaf` | Overleaf with MongoDB and Redis |
+| `downloads` | nginx file mirror |
+| `nst-ai` | Open WebUI, LiteLLM, vLLM, SearXNG (scaled to zero) |
+| `nst-events` | Club events platform, OpenSource HQ, self-hosted GitHub runners |
+| `opensource-tracker` | Open Source Tracker with Valkey |
+| `oss-status` | OSS status board with MongoDB |
+| `p2p` | P2P Prep (frontend, backend, transcription worker, SeaweedFS) |
+| `cable-atlas`, `drugapp`, `demo`, `trace-routing` | Single-app namespaces |
+| `nst-minepanel`, `prabhav-minecraft` | Minecraft panel and server |
+| `mongodb-class` | 3-member MongoDB replica set for teaching (NodePort `32017`) |
+
+## Per-user namespaces
+
+| Pattern | Created by | Notes |
+|---|---|---|
+| `s-<username>` | Cluster admins, one per student/instructor | Label `nst.io/owner`, `student-quota` ResourceQuota (6 CPU / 12 GiB requests, 12 CPU / 24 GiB limits, 100 GiB storage), no NodePorts or LoadBalancers, baseline pod security |
+| `stu-<username>` | UniCloud | Labelled `unicloud.nstsdc.org/managed=true` |
+| `u-<id>` | Rancher | One per Rancher user |
+| `c-*`, `p-*`, `local-p-*` | Rancher | Rancher cluster and project bookkeeping |
+| `khushthecoder`, `yashsingh045`, `yashtesting` | Early student deployments | Created before the `s-` convention |
 
 ## Listing namespaces
 

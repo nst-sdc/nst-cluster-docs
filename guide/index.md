@@ -1,13 +1,13 @@
 # Introduction
 
-The NST Compute Cluster is a 5-node bare-metal Kubernetes cluster located at Newton School of Technology, Ajeenkya DY Patil University. It was built from scratch as both a teaching platform and a production-grade internal cloud.
+The NST Compute Cluster is an 11-node bare-metal Kubernetes cluster located at Newton School of Technology, Ajeenkya DY Patil University. It was built from scratch as both a teaching platform and a production-grade internal cloud.
 
 ## What it is
 
-- Five physical machines (one control plane, four workers) running K3s
+- Eleven physical machines (one control plane, ten workers, two with NVIDIA GPUs) running K3s
 - Public access via Cloudflare Tunnel — no static IP needed
 - Self-service app deployment for students
-- Hosts JupyterHub, Overleaf, a container registry, and student projects
+- Hosts 50+ apps: Rancher, Forgejo, Zulip, n8n, monitoring, club apps and student projects (see the [Apps & Services Directory](/services/directory))
 
 ## Why it exists
 
@@ -21,7 +21,7 @@ This cluster exists so you can see — and eventually operate — every layer of
 
 **Guide** — Narrative documentation that walks through how the cluster was built, step by step. Start here if you want to understand the system from the ground up.
 
-**Services** — Documentation for each service running on the cluster (JupyterHub, Overleaf, NST Init, etc). Start here if you just want to use something.
+**Services** — Documentation for each service running on the cluster (NST Init, Forgejo, Zulip, etc), plus the full apps directory. Start here if you just want to use something.
 
 **Reference** — Lookup material: command cheat sheets, file maps, namespace inventories, troubleshooting guides, and tips.
 
@@ -29,13 +29,19 @@ This cluster exists so you can see — and eventually operate — every layer of
 
 | Component | Role |
 |---|---|
-| Ubuntu Server 25.10 | Operating system on all nodes |
-| K3s v1.33.6 | Lightweight Kubernetes distribution |
-| Traefik v3.5.1 | Ingress controller (routes HTTP traffic to apps) |
-| Cloudflare Tunnel | Public access without static IP |
-| Rancher v2.13.1 | Web-based cluster management UI |
+| Ubuntu 26.04.1 LTS | Operating system on all nodes |
+| K3s v1.36.5 | Lightweight Kubernetes distribution |
+| Traefik v3.7 | Ingress controller (routes HTTP traffic to apps) |
+| Cloudflare Tunnel | Public access without a static IP |
+| Rancher v2.15.2 | Web-based cluster management UI |
 | cert-manager v1.19.2 | Automatic TLS certificate management |
-| Fleet v0.14.1 | GitOps continuous delivery |
+| Fleet v0.16.2 | GitOps continuous delivery |
+| Longhorn 1.12 | Replicated persistent storage |
+| NVIDIA GPU Operator + HAMi | GPU drivers and GPU sharing on nst-n6 / nst-n7 |
+| KEDA + HTTP add-on | Autoscaling and scale-to-zero |
+| kube-prometheus-stack + Loki | Metrics, dashboards, alerts and logs |
+| Sealed Secrets | Encrypted secrets that can live in Git |
+| grantctl | Linux user and SSH/sudo access across all nodes |
 | Helm | Package manager for Kubernetes |
 
 ## Quick links
@@ -43,6 +49,8 @@ This cluster exists so you can see — and eventually operate — every layer of
 | Service | URL |
 |---|---|
 | Rancher | [rancher.nstsdc.org](https://rancher.nstsdc.org) |
-| JupyterHub | [notebooks.nstsdc.org](https://notebooks.nstsdc.org) |
 | NST Init | [init.nstsdc.org](https://init.nstsdc.org) |
-| Overleaf | [overleaf.nstsdc.org](https://overleaf.nstsdc.org) |
+| Forgejo | [git.nstsdc.org](https://git.nstsdc.org) |
+| Zulip | [zulip-demo.nstsdc.org](https://zulip-demo.nstsdc.org) |
+| Status page | [status.nstsdc.org](https://status.nstsdc.org) |
+| Everything else | [Apps & Services Directory](/services/directory) |

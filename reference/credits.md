@@ -52,6 +52,10 @@ Faculty, Newton School of Technology.
 | 2025-12-31 | 5-node cluster operational, Rancher installed, cert-manager configured |
 | 2026-01 | JupyterHub, Overleaf, Minecraft, NST Init, container registry deployed |
 | 2026-02 | Documentation published |
+| 2026-05 | nst-n6 GPU node joins (NVIDIA RTX PRO 4000 Blackwell) |
+| 2026-09 | nst-n7 GPU node joins |
+| 2026-11 | nst-n8 to nst-n11 join; all nodes on Ubuntu 26.04 and K3s v1.36; user access moved to grantctl |
+| 2026-12 | Monitoring stack (Prometheus, Grafana, Loki) and status page added |
 
 ---
 
