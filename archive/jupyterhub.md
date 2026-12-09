@@ -1,8 +1,9 @@
 # JupyterHub
 
-::: warning Retired
-JupyterHub is not running on the cluster as of December 2026. This page is kept for reference. See [Apps & Services](/services/) for what's live.
+::: danger Archived
+JupyterHub was removed from the cluster in 2026 and notebooks.nstsdc.org no longer works. Kept for history; see the [Archive](/archive/) for why. For what's live now, see [Apps & Services](/services/).
 :::
+
 
 JupyterHub gives every student their own Jupyter notebook server. Log in with GitHub, and you get a Python environment with scientific computing libraries, a terminal, and the GitHub CLI.
 

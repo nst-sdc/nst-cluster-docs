@@ -46,7 +46,7 @@ sudo systemctl restart cloudflared
 sudo nano /etc/cloudflared/config.yml
 
 # Verify DNS
-dig whoami.nstsdc.org +short
+dig status.nstsdc.org +short
 ```
 
 ## Working with pods
@@ -156,11 +156,6 @@ sudo journalctl -u k3s -f
 # Cloudflare Tunnel
 sudo systemctl status cloudflared
 sudo systemctl restart cloudflared
-
-# Playit (Minecraft tunnel)
-sudo systemctl status playit
-sudo systemctl start playit
-sudo systemctl stop playit
 ```
 
 ## Network debugging

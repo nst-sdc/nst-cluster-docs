@@ -1,4 +1,8 @@
-# Multi-Node Setup
+# Original 5-Node Setup (2025)
+
+::: danger Archived
+This is how the first five nodes were joined in December 2025. For joining a node today, use [Adding a Node](/guide/adding-a-node). Kept for history; see the [Archive](/archive/) for why. For what's live now, see [Apps & Services](/services/).
+:::
 
 After the single-node cluster was running on nst-n1, the next step was adding four worker nodes to distribute workloads.
 

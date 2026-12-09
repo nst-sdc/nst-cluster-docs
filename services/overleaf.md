@@ -1,5 +1,9 @@
 # Overleaf
 
+::: warning Status
+Overleaf is deployed but not ready as of December 2026 (MongoDB and Redis are up, the Overleaf pod isn't). It's on hold until the planned cluster restructure.
+:::
+
 Overleaf is a collaborative LaTeX editor. The cluster runs a self-hosted instance so students and faculty can write papers, reports, and documentation without relying on Overleaf's cloud service.
 
 ## Accessing Overleaf

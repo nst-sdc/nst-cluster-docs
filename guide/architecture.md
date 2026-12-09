@@ -51,7 +51,7 @@ K3s is a lightweight, production-grade Kubernetes distribution. It bundles sever
 
 When someone visits `status.nstsdc.org`:
 
-1. DNS resolves `whoami.nstsdc.org` to a Cloudflare CNAME (pointing to the tunnel)
+1. DNS resolves `status.nstsdc.org` to a Cloudflare CNAME (pointing to the tunnel)
 2. Cloudflare forwards the request through the tunnel to `nst-n1`
 3. `cloudflared` on nst-n1 passes it to Traefik
 4. Traefik receives it, checks the `Host: status.nstsdc.org` header

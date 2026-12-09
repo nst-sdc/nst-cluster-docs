@@ -24,6 +24,12 @@ Local hostname resolution. Should contain entries for all cluster nodes:
 192.168.136.147 nst-n3
 192.168.136.148 nst-n4
 192.168.136.149 nst-n5
+192.168.136.150 nst-n6
+192.168.136.151 nst-n7
+192.168.136.152 nst-n8
+192.168.136.153 nst-n9
+192.168.136.154 nst-n10
+192.168.136.155 nst-n11
 ```
 
 ### /etc/netplan/
@@ -34,13 +40,17 @@ Network configuration. Each node has a YAML file here defining its static IP, ga
 
 **After editing:** Run `sudo netplan apply`. Be careful over SSH.
 
+### /usr/bin/grantctl
+
+User and access manager for every node. Run it from nst-n1 to add users, grant nodes, and set sudo. See [Accessing the Cluster](/guide/access).
+
 ### /etc/ssh/sshd_config
 
 SSH server configuration. Controls who can SSH in, which authentication methods are allowed, and security settings.
 
 ### /etc/sudoers and /etc/sudoers.d/
 
-Controls which users can run commands as root. The cluster admin user has NOPASSWD sudo access.
+Controls which users can run commands as root. Managed by [grantctl](https://github.com/nst-sdc/grantctl); edit access through grantctl, not by hand.
 
 **Never edit `/etc/sudoers` directly.** Use `sudo visudo` or drop files in `/etc/sudoers.d/`.
 
@@ -48,9 +58,9 @@ Controls which users can run commands as root. The cluster admin user has NOPASS
 
 ### /etc/cloudflared/config.yml
 
-The tunnel routing configuration. Defines which hostnames map to which local services.
+Local tunnel routing for SSH and the apex domain. The `*.nstsdc.org` and Rancher routes live in the Cloudflare Zero Trust dashboard, not here.
 
-**When to edit:** Adding a new non-HTTP service, changing SSH endpoints, adding special origin settings.
+**When to edit:** Changing SSH endpoints or the apex-domain routes.
 
 **After editing:** `sudo systemctl restart cloudflared`
 
@@ -88,7 +98,7 @@ Auto-deploy directory. K3s watches this directory and applies any YAML or Helm c
 
 **When to use:** Drop a manifest here if you want K3s to auto-apply it on every restart.
 
-## K3s (workers — nst-n2 through nst-n5)
+## K3s (workers — nst-n2 to nst-n11)
 
 ### /etc/systemd/system/k3s-agent.service.env
 
