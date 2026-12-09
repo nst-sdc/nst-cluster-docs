@@ -7,7 +7,7 @@ The NST Compute Cluster is an 11-node bare-metal Kubernetes cluster located at N
 - Eleven physical machines (one control plane, ten workers, two with NVIDIA GPUs) running K3s
 - Public access via Cloudflare Tunnel — no static IP needed
 - Self-service app deployment for students
-- Hosts 50+ apps: Rancher, Forgejo, Zulip, n8n, monitoring, club apps and student projects (see the [Apps & Services Directory](/services/directory))
+- Hosts 50+ apps: Rancher, Forgejo, Zulip, n8n, monitoring, club apps and student projects (see the [Apps & Services](/services/))
 
 ## Why it exists
 
@@ -21,7 +21,7 @@ This cluster exists so you can see — and eventually operate — every layer of
 
 **Guide** — Narrative documentation that walks through how the cluster was built, step by step. Start here if you want to understand the system from the ground up.
 
-**Services** — Documentation for each service running on the cluster (NST Init, Forgejo, Zulip, etc), plus the full apps directory. Start here if you just want to use something.
+**Apps & Services** — Every app and service on the cluster with its URL and status, plus how-to pages for NST Init, Overleaf and the registry. Start here if you just want to use something.
 
 **Reference** — Lookup material: command cheat sheets, file maps, namespace inventories, troubleshooting guides, and tips.
 
@@ -53,4 +53,4 @@ This cluster exists so you can see — and eventually operate — every layer of
 | Forgejo | [git.nstsdc.org](https://git.nstsdc.org) |
 | Zulip | [zulip-demo.nstsdc.org](https://zulip-demo.nstsdc.org) |
 | Status page | [status.nstsdc.org](https://status.nstsdc.org) |
-| Everything else | [Apps & Services Directory](/services/directory) |
+| Everything else | [Apps & Services](/services/) |

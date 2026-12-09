@@ -1,7 +1,7 @@
 # JupyterHub
 
 ::: warning Retired
-JupyterHub is not running on the cluster as of December 2026. This page is kept for reference. See the [Apps & Services Directory](/services/directory) for what's live.
+JupyterHub is not running on the cluster as of December 2026. This page is kept for reference. See [Apps & Services](/services/) for what's live.
 :::
 
 JupyterHub gives every student their own Jupyter notebook server. Log in with GitHub, and you get a Python environment with scientific computing libraries, a terminal, and the GitHub CLI.

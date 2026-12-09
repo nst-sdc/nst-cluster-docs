@@ -15,8 +15,7 @@ export default withMermaid(defineConfig({
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Guide', link: '/guide/' },
-      { text: 'Services', link: '/services/' },
-      { text: 'Apps', link: '/services/directory' },
+      { text: 'Apps & Services', link: '/services/' },
       { text: 'Reference', link: '/reference/' },
     ],
 
@@ -70,8 +69,7 @@ export default withMermaid(defineConfig({
         {
           text: 'Platform Services',
           items: [
-            { text: 'Overview', link: '/services/' },
-            { text: 'Apps & Services Directory', link: '/services/directory' },
+            { text: 'Apps & Services', link: '/services/' },
             { text: 'NST Init', link: '/services/nst-init' },
             { text: 'Overleaf', link: '/services/overleaf' },
             { text: 'Container Registry', link: '/services/registry' },

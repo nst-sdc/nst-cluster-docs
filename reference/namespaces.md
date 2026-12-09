@@ -82,7 +82,7 @@ Rancher Turtles, the CAPI integration layer.
 
 ## Application namespaces
 
-Each row is a namespace with public apps. See the [Apps & Services Directory](/services/directory) for URLs and status.
+Each row is a namespace with public apps. See the [Apps & Services](/services/) for URLs and status.
 
 | Namespace | Contents |
 |---|---|
