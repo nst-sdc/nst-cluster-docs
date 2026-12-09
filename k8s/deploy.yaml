@@ -1,8 +1,20 @@
+# docs.nstsdc.org
+#
+# The pod builds the site from the public GitHub repo when it starts, so no
+# container registry or image push is needed:
+#   1. fetch  - clones the main branch
+#   2. build  - npm ci && vitepress build
+#   3. nginx  - serves .vitepress/dist
+#
+# To publish changes after merging to main:
+#   kubectl -n apps rollout restart deploy/cluster-docs
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: cluster-docs
   namespace: apps
+  labels:
+    app: cluster-docs
 spec:
   replicas: 1
   selector:
@@ -13,11 +25,55 @@ spec:
       labels:
         app: cluster-docs
     spec:
+      initContainers:
+        - name: fetch
+          image: alpine/git:2.47.2
+          args:
+            - clone
+            - --depth=1
+            - --branch=main
+            - https://github.com/nst-sdc/nst-cluster-docs.git
+            - /work/src
+          volumeMounts:
+            - name: work
+              mountPath: /work
+        - name: build
+          image: node:22-alpine
+          workingDir: /work/src
+          command: ["sh", "-c", "npm ci --no-audit --no-fund && npm run docs:build && rm -rf /work/site && cp -r .vitepress/dist /work/site"]
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          volumeMounts:
+            - name: work
+              mountPath: /work
       containers:
-        - name: cluster-docs
-          image: ghcr.io/nst-sdc/nst-cluster-docs:latest
+        - name: nginx
+          image: nginx:1.29-alpine
           ports:
             - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          volumeMounts:
+            - name: work
+              mountPath: /usr/share/nginx/html
+              subPath: site
+              readOnly: true
+      volumes:
+        - name: work
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service

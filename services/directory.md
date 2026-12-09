@@ -20,7 +20,7 @@ Shared services run by the cluster admins.
 | Zulip | [zulip-demo.nstsdc.org](https://zulip-demo.nstsdc.org) | `zulip-demo` | 🟢 | Team chat (Zulip 12.3, Helm chart) |
 | n8n | [n8n.nstsdc.org](https://n8n.nstsdc.org) | `n8n` | 🟢 | Workflow automation |
 | Downloads | [downloads.nstsdc.org](https://downloads.nstsdc.org) | `downloads` | 🟢 | Static file mirror (nginx, also NodePort `30080`) |
-| Cluster Docs | [docs.nstsdc.org](https://docs.nstsdc.org) | `apps` | 🟡 | This site. The ingress exists but the deployment is missing; the site is also published on GitHub Pages |
+| Cluster Docs | [docs.nstsdc.org](https://docs.nstsdc.org) | `apps` | 🟢 | This site. Built from `main` when the pod starts (see `k8s/deploy.yaml`) |
 | Overleaf | [overleaf.nstsdc.org](https://overleaf.nstsdc.org) | `overleaf` | 🟡 | Collaborative LaTeX editor |
 | Open WebUI | [ai.nstsdc.org](https://ai.nstsdc.org) | `nst-ai` | ⚪ | On-prem AI chat (with LiteLLM, vLLM and SearXNG, all scaled to zero) |
 | Minepanel | [minecraft.nstsdc.org](https://minecraft.nstsdc.org) | `nst-minepanel` | ⚪ | Minecraft server panel |
