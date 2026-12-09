@@ -115,7 +115,56 @@ Where to put them:
 | **External USB disk or NAS on campus** (NFS or MinIO) | One-off, a 2 to 4 TB disk | Fast backups and restores over the LAN; no recurring cost | Same building as the cluster; someone has to own the box |
 | **Stopgap: directory on nst-n7's 957 GB disk** (NFS export) | Free | Can be set up today | Not really a backup if nst-n7 dies; use only for this weekend |
 
-**Recommendation:** for this weekend, use whichever of a USB disk on a spare machine or the nst-n7 stopgap is ready by Friday, so the migration has a safety net. After the weekend, add **Cloudflare R2** as the Longhorn backup target with daily backups of database volumes (retain 7) and weekly backups of everything else (retain 4), and keep a local NAS copy if one turns up. Size estimate: the Longhorn volumes total about 570 GiB provisioned, but actual used data is likely a fraction of that; check in the Longhorn UI before choosing.
+**Recommendation:** for this weekend, use whichever of a USB disk on a spare machine or the nst-n7 stopgap is ready by Friday, so the migration has a safety net. After the weekend, add **Cloudflare R2** as the Longhorn backup target with daily backups of database volumes (retain 7) and weekly backups of the other Keep volumes (retain 4), and keep a local NAS copy if one turns up. Size estimate: Longhorn volumes total about 570 GiB provisioned but only about 100 GiB is actually used, and the volumes worth keeping are far smaller (see the next section).
+
+
+### Which Longhorn volumes to preserve
+
+We don't back up every volume. Mark each one below, then back up only the **Keep** rows before Saturday. **Drop** means "no backup before the migration"; it does not delete the volume. Volumes that turn out to be unused can be deleted after the weekend in a separate cleanup.
+
+Snapshot from 9 December 2026. *Used* is Longhorn's actual size on disk. *Replicas on* lists the nodes holding copies (n8 to n11 are the ones leaving; n2 is dead). Suggestions are a starting point for Krushn to correct.
+
+| Namespace | Volume (PVC) | Size / used | State | Replicas on | Suggestion | Why | Decision |
+|---|---|---|---|---|---|---|---|
+| `forgejo` | `data-forgejo-0` | 20 Gi / 0.5 | attached | n4, n9, n11 | **Keep** | Git repos | |
+| `forgejo` | `pgdata-forgejo-db-0` | 10 Gi / 0.3 | attached | n4, n9, n11 | **Keep** | Forgejo database | |
+| `forgejo` | `config-forgejo-0` | 1 Gi / 0.0 | attached | n3, n4, n9 | **Keep** | Forgejo config | |
+| `forgejo` | `backups-forgejo-0` | 20 Gi / 0.5 | attached | n3, n9, n11 | Drop | Forgejo's own dumps; redundant once the above are backed up | |
+| `nst-events` | `postgres-data-nst-postgres-0` | 10 Gi / 0.5 | attached, degraded | n4, n11 | **Keep** | NST Events database | |
+| `nst-events` | `postgres-data-opensourcehq-postgres-0` | 10 Gi / 0.4 | attached | n9, n10, n11 | **Keep** | OpenSource HQ database | |
+| `nst-events` | `nst-postgres-backups`, `opensourcehq-postgres-backups` | 10 Gi each / 0.3 | detached | mixed | Drop | Old dump CronJob output; take a fresh dump instead | |
+| `n8n` | `data-postgres-0`, `n8n-data` | 10 + 5 Gi / 0.4 | attached, degraded | n4, n11 | **Keep** | n8n workflows and credentials | |
+| `gatus` | `gatus-data` | 5 Gi / 0.2 | attached | n9, n10, n11 | Keep | Uptime history; small | |
+| `oss-status` | `data-mongo-0` | 5 Gi / 1.0 | attached, degraded | n3, n4 | **Keep** | OSS status board data | |
+| `p2p` | `data-seaweedfs-0` | 100 Gi / 3.4 | attached, degraded | n3 | **Keep** | P2P Prep uploaded files | |
+| `p2p` | `backend-data` | 5 Gi / 0.1 | attached, degraded | n3, n10 | **Keep** | P2P Prep backend data | |
+| `s-codemaverick` | `internship-uploads-data` | 1 Gi / 0.0 | attached | n4, n9, n10 | Keep | Kaizen uploads; tiny | |
+| `monitoring` | `kube-prometheus-stack-grafana` | 5 Gi / 0.3 | attached, degraded | n7 | Keep | Grafana dashboards | |
+| `monitoring` | `data-monitoring-postgres-0` | 5 Gi / 0.2 | attached, degraded | n7 | Ask | Unclear what uses it | |
+| `monitoring` | `prometheus-…-prometheus-0` | 20 Gi / 6.5 | attached, degraded | n7 | Drop | Metrics; Prometheus is being rebuilt | |
+| `monitoring` | `storage-loki-0` | 20 Gi / 5.2 | attached, degraded | n7 | Drop | Logs; Loki is being rebuilt | |
+| `monitoring` | `alertmanager-…-0` | 2 Gi / 0.1 | attached | n9, n10, n11 | Drop | Silences only | |
+| `cluster-watch` | `cluster-watch-data` | 2 Gi / 0.3 | attached | n8, n9, n11 | Drop | Live overview cache | |
+| `nst-ai` | `open-webui-data` | 20 Gi / 1.3 | detached since 16 Nov | n4, n7, n9 | Keep | Open WebUI users and chats (service is parked) | |
+| `nst-ai` | `litellm-db` | 5 Gi / 0.4 | detached since 16 Nov | n4, n7, n10 | Keep | LiteLLM keys and config | |
+| `amlc-ber-jy` | `amlc-data` | 60 Gi / **54.9** | detached since 12 Oct | n2, n4 | **Ask** | Biggest volume, unused for 2 months; one replica on the dead n2 | |
+| `s-dhruvchhabra29` | `home` | 50 Gi / 9.3 | attached | n8, n9, n11 | Ask | Student "home" for a Debian pod; move to their new VM? | |
+| `s-shreyas`, `s-saiu` | `home` | 5 Gi each / 0.9, 0.2 | detached | n7 | Ask | Student homes; move to their new VMs? | |
+| `s-vaibhav7000` | `home` | 5 Gi / 0.0 | **faulted** | none | Drop | Empty and faulted | |
+| `s-harsh` | `postgres-data` | 10 Gi / 0.3 | detached since 8 Dec | n3 | Ask | Student app database | |
+| `s-harsh` | `typesense-data-typesense-0` | 10 Gi / 0.4 | attached, degraded | n3, n9 | Ask | Search index; HA copies exist on local-path | |
+| `s-harsh` | `grafana-data`, `prometheus-data`, `loki-data`, `tempo-data` | 35 Gi / 14.2 | attached, degraded | mixed | Drop | Student's own observability stack; telemetry only | |
+| `s-harsh` | `data-nango-postgres-0` | 5 Gi / 0.0 | **faulted** | none | Drop | Empty and faulted | |
+| `s-prabhav` | `sentinal-db-pvc` | 5 Gi / 0.3 | attached, degraded | n4, n11 | Ask | Sentinal database (pod is crash-looping) | |
+| `default` | `sentinal-db-pvc` | 5 Gi / 0.2 | attached, degraded | n4, n10 | Ask | Looks like a duplicate of the above in `default` | |
+| `s-prabhav` | `career-pyramids-app-code`, `sentinal-portal-app-code` | 2 + 1 Gi / 0.8 | detached | mixed | Drop | App code; rebuildable from Git | |
+| `s-kanishk` | `data-portal-staging-mongo-0`, `data-portal-stg-mongo-0` | 5 + 2 Gi / 0.8 | detached since 2 Nov | mixed | Ask | Entrepreneurship Portal staging databases | |
+| `s-ankush` | `n8n-data`, `n8n-postgres-data` | 5 + 10 Gi / 0.4 | detached since 10 Oct | mixed | Ask | Personal n8n, unused for 2 months | |
+| `reelforge` | `rf-models` | 45 Gi / 0.0 | detached | none | Drop | Empty | |
+
+If every **Keep** and **Ask** row is kept, that is roughly 75 GiB of actual data (most of it the 55 GiB `amlc-data`). Keep-only is under 10 GiB, which fits Cloudflare R2's free tier.
+
+Not on Longhorn, so not in this table: the local-path volumes listed under [Current state](#current-state-that-shapes-the-plan) (class MongoDB, registry, Valkey, Typesense HA, Overleaf, Zulip Postgres) are handled in Phase 1.4 and by the database dumps.
 
 ## Timeline at a glance
 
@@ -175,12 +224,12 @@ Store everything **off** n8 to n11, and ideally off the cluster.
     /var/lib/rancher/k3s/server/token /var/lib/rancher/k3s/server/tls /etc/rancher/k3s
   ```
   Copy both off the node.
-- [ ] **Longhorn backup target.** Configure one (see [Backup options](#backup-options)), then back up every attached volume:
+- [ ] **Longhorn backup target.** Configure one (see [Backup options](#backup-options)), then back up every volume marked **Keep** in [Which Longhorn volumes to preserve](#which-longhorn-volumes-to-preserve):
   ```bash
   kubectl -n longhorn-system patch backuptargets.longhorn.io default --type merge \
     -p '{"spec":{"backupTargetURL":"nfs://<host>:/<path>"}}'
   ```
-  Then in the Longhorn UI: Volume → select all → Create Backup. Confirm each shows a completed backup.
+  Then in the Longhorn UI: Volume → select the Keep volumes → Create Backup. Confirm each shows a completed backup.
 - [ ] **Databases (logical dumps)**, in addition to volume backups:
   ```bash
   kubectl -n nst-events exec nst-postgres-0 -- pg_dumpall -U postgres > nst-postgres.sql
@@ -205,7 +254,7 @@ Store everything **off** n8 to n11, and ideally off the cluster.
   kubectl -n longhorn-system patch nodes.longhorn.io nst-n7 --type merge -p '{"spec":{"allowScheduling":true}}'
   ```
 - [ ] Remove the old nst-n2 from Longhorn and k3s before Krushn reinstalls it, so its stale replicas get rebuilt elsewhere: Longhorn UI → Node nst-n2 → disable scheduling, evict, then delete; then `kubectl delete node nst-n2`. Wait for degraded volumes to turn healthy. After the reinstall, rejoin it with the [Adding a Node](/guide/adding-a-node) guide; it adds 4 CPU / 8 GB to k3s, which helps after n8 to n11 leave.
-- [ ] Decide what to do with the 2 faulted volumes (`pvc-5a244ae1…`, `pvc-b75afee6…`): find their owners, then salvage or delete.
+- [ ] The 2 faulted volumes (`s-harsh/data-nango-postgres-0`, `s-vaibhav7000/home`) are empty; delete them after a check with their owners.
 
 ---
 
