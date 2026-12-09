@@ -364,7 +364,7 @@ Re-add users with `usermod -U -e ''` and restore `sudoers.d` from the backup tar
 - [ ] Longhorn: all volumes healthy; a test backup to the backup target succeeds.
 - [ ] Recurring Longhorn **backup** jobs (not just snapshots) exist for databases: daily, retain 7.
 - [ ] A student test account can't SSH to any node and can't use the k3s API.
-- [ ] Docs updated: [Node Inventory](/guide/nodes), [Apps & Services Directory](/services/directory), [Accessing the Cluster](/guide/access), and the decision log below.
+- [ ] Docs updated: [Node Inventory](/guide/nodes), [Apps & Services](/services/), [Accessing the Cluster](/guide/access), and the decision log below.
 - [ ] Send "Maintenance complete" with links to what's new.
 
 ---
