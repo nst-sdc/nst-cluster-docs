@@ -109,12 +109,13 @@ These have no public hostname. Reach them from nst-n1 or from inside the cluster
 
 ## Retired
 
-These are no longer running. Their old pages are kept for reference.
+These are no longer running. Their old pages are in the [Archive](/archive/).
 
 | Service | Old URL | Status | Notes |
 |---|---|---|---|
-| [JupyterHub](/services/jupyterhub) | notebooks.nstsdc.org, lab.nstsdc.org | 🔴 | Removed; the `jupyterhub-ns` namespace is empty |
-| [Student Sandbox](/services/sandbox) | sandbox.nstsdc.org | 🔴 | No ingress or workload left on the cluster |
+| [JupyterHub](/archive/jupyterhub) | notebooks.nstsdc.org, lab.nstsdc.org | 🔴 | Removed; the `jupyterhub-ns` namespace is empty |
+| [Student Sandbox](/archive/sandbox) | sandbox.nstsdc.org | 🔴 | No ingress or workload left on the cluster |
+| [Minecraft via Playit.gg](/archive/minecraft-playit) | california-utter.gl.joinmc.link | 🔴 | Replaced by the server in `prabhav-minecraft` (LAN only) |
 | whoami demo | whoami.nstsdc.org | 🔴 | Removed |
 
 ## Checking the live state

@@ -24,7 +24,13 @@ Components:
 - `helmops` — handles Helm-based deployments
 - `fleet-agent` — runs in `cattle-fleet-local-system`, applies changes to the local cluster
 
-Fleet is operational but has not yet been configured with student Git repositories. This is a planned next step.
+Fleet is in use. As of December 2026 it deploys one repository:
+
+| GitRepo | Namespace | Repository |
+|---|---|---|
+| `opensource-tracker` | `fleet-local` | [nst-sdc/Open-Source-Tracker-NST](https://github.com/nst-sdc/Open-Source-Tracker-NST) |
+
+Student repositories are not connected yet.
 
 ## How Fleet works
 
@@ -84,7 +90,7 @@ kubectl -n cattle-fleet-system get pods
 kubectl -n cattle-fleet-local-system get pods
 
 # Git repos being watched
-kubectl -n fleet-default get gitrepo
+kubectl get gitrepo -A
 ```
 
 Note: Fleet components may show high restart counts. This is a known behavior with Rancher's Fleet deployment and usually does not indicate a real problem as long as the pods are running.

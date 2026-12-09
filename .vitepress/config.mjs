@@ -17,6 +17,7 @@ export default withMermaid(defineConfig({
       { text: 'Guide', link: '/guide/' },
       { text: 'Apps & Services', link: '/services/' },
       { text: 'Reference', link: '/reference/' },
+      { text: 'Archive', link: '/archive/' },
     ],
 
     sidebar: {
@@ -41,7 +42,6 @@ export default withMermaid(defineConfig({
           text: 'Kubernetes',
           items: [
             { text: 'K3s Installation', link: '/guide/k3s-install' },
-            { text: 'Multi-Node Setup', link: '/guide/multi-node' },
             { text: 'Traefik Ingress', link: '/guide/traefik' },
             { text: 'Deploying Your First App', link: '/guide/first-app' },
           ]
@@ -75,17 +75,17 @@ export default withMermaid(defineConfig({
             { text: 'Container Registry', link: '/services/registry' },
           ]
         },
+      ],
+
+      '/archive/': [
         {
-          text: 'Retired',
+          text: 'Archive',
           items: [
-            { text: 'JupyterHub', link: '/services/jupyterhub' },
-            { text: 'Student Sandbox', link: '/services/sandbox' },
-          ]
-        },
-        {
-          text: 'Fun Stuff',
-          items: [
-            { text: 'Minecraft Server', link: '/services/minecraft' },
+            { text: 'About the Archive', link: '/archive/' },
+            { text: 'JupyterHub', link: '/archive/jupyterhub' },
+            { text: 'Student Sandbox', link: '/archive/sandbox' },
+            { text: 'Minecraft via Playit.gg', link: '/archive/minecraft-playit' },
+            { text: 'Original 5-Node Setup', link: '/archive/original-5-node-setup' },
           ]
         },
       ],

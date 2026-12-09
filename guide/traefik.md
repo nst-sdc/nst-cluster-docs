@@ -12,7 +12,7 @@ K3s automatically deploys Traefik using a HelmChart manifest at:
 
 You do not need to install Traefik manually. When K3s starts, it processes this manifest and deploys Traefik into the `kube-system` namespace.
 
-Current version: Traefik v3.5.1
+Current version: Traefik v3.7 (K3s-bundled chart 40.1.5)
 
 ## How Traefik works in this cluster
 
@@ -22,7 +22,7 @@ Cloudflare Tunnel → localhost:80 → Traefik → checks Host header → matche
 
 Traefik listens on ports 80 (HTTP) and 443 (HTTPS) on every node. When a request arrives:
 
-1. Traefik reads the `Host` header (e.g., `whoami.nstsdc.org`)
+1. Traefik reads the `Host` header (e.g., `status.nstsdc.org`)
 2. It searches for an Ingress resource with a matching host rule
 3. If found, it forwards the request to the specified backend Service
 4. If not found, it returns a 404
@@ -36,7 +36,7 @@ kubectl -n kube-system get svc traefik
 Output:
 ```
 NAME      TYPE           CLUSTER-IP     EXTERNAL-IP                  PORT(S)
-traefik   LoadBalancer   10.43.112.48   192.168.136.145,...,149      80:30767/TCP,443:30705/TCP
+traefik   LoadBalancer   10.43.112.48   192.168.136.145,...,155      80:30767/TCP,443:30705/TCP
 ```
 
 The service type is `LoadBalancer`. Since there is no cloud provider, K3s uses its built-in ServiceLB (formerly Klipper) to emulate it. ServiceLB creates a `svclb-traefik` pod on every node, which forwards traffic from the node's IP to Traefik.
@@ -82,7 +82,7 @@ You can test routing without going through Cloudflare by curling localhost with 
 
 ```bash
 # On nst-n1
-curl -i -H "Host: whoami.nstsdc.org" http://127.0.0.1
+curl -i -H "Host: status.nstsdc.org" http://127.0.0.1
 ```
 
 If you get a 404, either the Ingress does not exist or the hostname does not match. If you get a 503, the backend service or pod is down.
@@ -108,7 +108,7 @@ Currently, most apps use plain HTTP. Cloudflare provides TLS at the edge (betwee
 
 The exception is Rancher, which uses HTTPS on port 443 with a self-signed certificate. The Cloudflare Tunnel rule for Rancher includes `noTLSVerify: true` to accept the self-signed cert.
 
-For apps that need end-to-end TLS, cert-manager can provision Let's Encrypt certificates. This is not yet configured for general app use.
+For apps that need end-to-end TLS, cert-manager has a `letsencrypt-prod` ClusterIssuer ready to use (see [cert-manager & TLS](/guide/cert-manager)).
 
 ## Useful commands
 

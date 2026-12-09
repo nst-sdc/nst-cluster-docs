@@ -2,6 +2,18 @@
 
 This cluster is not a finished product. It is a foundation. Here is what it can become.
 
+## Done since this page was written
+
+| Idea | Where it landed |
+|---|---|
+| GPU node for AI/ML | nst-n6 and nst-n7, each with an NVIDIA RTX PRO 4000 Blackwell, shared with HAMi |
+| Monitoring and observability | kube-prometheus-stack, Loki and a public status page at [status.nstsdc.org](https://status.nstsdc.org) |
+| Self-hosted Git | Forgejo at [git.nstsdc.org](https://git.nstsdc.org) |
+| More worker nodes | nst-n8 to nst-n11 joined in November 2026 (11 nodes total) |
+| Shared storage | Longhorn replicated volumes |
+| GitOps | Fleet deploys the Open Source Tracker from Git |
+| Service mesh | Istio is installed (`istio-system`) |
+
 ## Multi-tenant hosting platform
 
 The current setup requires SSH access or NST Init to deploy apps. The vision is a self-service platform where any NST student can:
@@ -21,7 +33,7 @@ This teaches a workflow that is standard in industry: infrastructure as code, de
 
 ## Monitoring and observability
 
-The cluster currently has no centralized monitoring. Adding Prometheus and Grafana would provide:
+Prometheus, Grafana and Loki are installed. The remaining work is making them reliable and useful to everyone:
 
 - Real-time dashboards showing cluster health, resource usage, and pod status
 - Alerting when nodes go down or resources run low
@@ -43,13 +55,13 @@ This could use GitHub Actions, Tekton (Kubernetes-native CI), or Drone CI (self-
 
 ## LLM and AI workloads
 
-No GPUs yet, but the cluster could support:
+Two GPU nodes are now available. Beyond CPU workloads, the cluster can support:
 
 - **CPU-based inference** for smaller models (quantized LLMs, embeddings)
 - **STT/TTS pipelines** — speech-to-text and text-to-speech using Whisper and similar models
 - **Batch processing** for AI experiments and training data preparation
 
-Adding even one GPU node would open up:
+With the GPU nodes, these are now possible:
 - Stable Diffusion (already experimented with ComfyUI)
 - Fine-tuning small language models
 - Real-time inference APIs for student projects
@@ -75,7 +87,6 @@ With Raspberry Pi nodes or similar edge devices, the cluster could extend to:
 
 ## Internal developer tools
 
-- **Gitea or Forgejo** — self-hosted Git (replace dependency on GitHub)
 - **Minio** — S3-compatible object storage
 - **Vault** — secrets management
 - **Harbor** — enterprise container registry with vulnerability scanning
@@ -95,11 +106,10 @@ This transforms the cluster from a teaching tool into a living project that teac
 
 ## Hardware expansion
 
-Current capacity: 5 nodes, 48 GB RAM, no GPUs.
+Current capacity: 11 nodes (10 in Kubernetes), roughly 90 CPU cores and 190 GB RAM on the ready nodes, and two 24 GB GPUs.
 
 Possible growth paths:
 - Add more worker nodes (8-16 GB each)
-- Add a GPU node for AI/ML workloads
 - Add NAS/SAN for shared storage
 - Add a dedicated monitoring node
 - Build a high-availability control plane (3 server nodes)
