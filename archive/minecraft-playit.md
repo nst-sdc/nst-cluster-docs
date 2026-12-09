@@ -1,8 +1,9 @@
 # Minecraft Server
 
-::: warning Status
-As of December 2026 the Minecraft server runs from the `prabhav-minecraft` namespace (LoadBalancer port `25565` on node IPs, campus LAN), and the Minepanel UI at minecraft.nstsdc.org is scaled to zero. The Playit.gg address below may no longer work.
+::: danger Archived
+This describes the original Minecraft setup (the `minecraft` namespace exposed through a Playit.gg tunnel), which no longer exists. Minecraft now runs from the `prabhav-minecraft` namespace on the campus LAN. Kept for history; see the [Archive](/archive/) for why. For what's live now, see [Apps & Services](/services/).
 :::
+
 
 Yes, there is a Minecraft server running on the Kubernetes cluster. It was set up as a practical exercise in deploying stateful applications and also because it is fun.
 

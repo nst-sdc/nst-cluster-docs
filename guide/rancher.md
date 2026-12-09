@@ -59,7 +59,7 @@ This deploys:
 | `hostname` | `rancher.nstsdc.org` | The public URL Rancher listens on |
 | `replicas` | `1` | Single replica is enough for a small cluster |
 
-Current Helm release: Rancher v2.13.1 (chart version 2.13.1)
+Current Helm release: Rancher v2.15.2
 
 ## Ingress and TLS
 
@@ -73,16 +73,7 @@ The Ingress routes `rancher.nstsdc.org` to the Rancher service on port 80. Ranch
 
 ### Cloudflare Tunnel rule
 
-Because Rancher uses HTTPS with a self-signed certificate, the Cloudflare Tunnel needs a special rule:
-
-```yaml
-- hostname: "rancher.nstsdc.org"
-  service: https://localhost:443
-  originRequest:
-    noTLSVerify: true
-```
-
-This tells cloudflared to connect to Rancher over HTTPS but skip TLS certificate verification (since the cert is self-signed). This rule must appear before the wildcard HTTP rule in the tunnel config.
+Because Rancher serves HTTPS with a self-signed certificate, its public hostname on the tunnel points at `https://localhost:443` with **No TLS Verify** turned on. This route sits above the wildcard `*.nstsdc.org` route. Both are configured on the tunnel in the Cloudflare Zero Trust dashboard, not in `/etc/cloudflared/config.yml` (see [Cloudflare Tunnel](/guide/cloudflare-tunnel)).
 
 ## What Rancher deploys
 

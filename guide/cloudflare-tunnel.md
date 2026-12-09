@@ -18,37 +18,47 @@ Cloudflare Tunnel flips this model. Instead of the internet connecting to you, y
 
 1. The `cloudflared` daemon runs on nst-n1 as a systemd service
 2. It establishes a persistent encrypted connection to Cloudflare's edge
-3. When someone visits `whoami.nstsdc.org`, Cloudflare routes the request through the tunnel
+3. When someone visits `status.nstsdc.org`, Cloudflare routes the request through the tunnel
 4. `cloudflared` forwards it to the local service based on its ingress rules
 5. The response goes back through the tunnel to the user
 
 ## Configuration
 
-The tunnel config lives at `/etc/cloudflared/config.yml` on nst-n1:
+The tunnel is called `krushn-node1` and runs as the `cloudflared` systemd service on nst-n1.
+
+Routing is split across two places:
+
+| Where | What's configured |
+|---|---|
+| Cloudflare Zero Trust dashboard (tunnel public hostnames) | `*.nstsdc.org` → `http://localhost:80` (Traefik), `rancher.nstsdc.org` → `https://localhost:443` with No TLS Verify |
+| `/etc/cloudflared/config.yml` on nst-n1 | SSH (`nst-n1.nstsdc.org` → `ssh://localhost:22`), the apex `nstsdc.org` / `www.nstsdc.org`, and the `http_status:404` catch-all |
+
+The local file looks like this (credentials lines omitted):
 
 ```yaml
 tunnel: krushn-node1
-credentials-file: /etc/cloudflared/<TUNNEL_UUID>.json
-origincert: /etc/cloudflared/cert.pem
 
 ingress:
-  # SSH access (exact hostname, must be first)
   - hostname: "nst-n1.nstsdc.org"
     service: ssh://localhost:22
 
-  # Rancher (HTTPS with self-signed cert)
-  - hostname: "rancher.nstsdc.org"
-    service: https://localhost:443
-    originRequest:
-      noTLSVerify: true
+  # insert more application subdomains here
+  # end application subdomains
 
-  # Everything else goes to Traefik (HTTP)
-  - hostname: "*.nstsdc.org"
+  - hostname: nstsdc.org
     service: http://localhost:80
+    originRequest:
+      httpHostHeader: nstsdc.org
 
-  # Catch-all
+  - hostname: www.nstsdc.org
+    service: http://localhost:80
+    originRequest:
+      httpHostHeader: www.nstsdc.org
+
   - service: http_status:404
 ```
+
+If you're looking for why a subdomain routes the way it does, check the dashboard first: the wildcard route is not in this file.
 
 ### Ingress rule ordering matters
 
@@ -105,8 +115,8 @@ This creates CNAME records in Cloudflare pointing to the tunnel. You only need t
 To verify DNS is working:
 
 ```bash
-dig whoami.nstsdc.org +short
-dig CNAME whoami.nstsdc.org
+dig status.nstsdc.org +short
+dig CNAME status.nstsdc.org
 ```
 
 ## Tutorial: Adding a new hostname to the tunnel
@@ -133,7 +143,7 @@ If you want to route a new hostname through the tunnel:
 
 3. The wildcard DNS catches it, the tunnel forwards it to Traefik, and Traefik matches the Ingress rule. Done.
 
-The only case where you need to modify the tunnel config is if you need a non-HTTP protocol (like SSH) or special origin settings (like `noTLSVerify` for Rancher).
+The only case where you need to change the tunnel is for a non-HTTP protocol (like SSH) or special origin settings (like No TLS Verify for Rancher).
 
 ## Origin certificate setup
 

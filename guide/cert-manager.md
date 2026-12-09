@@ -70,11 +70,11 @@ kubectl -n cattle-system get certificate,issuer
 
 For most apps, Cloudflare's edge TLS is sufficient. The connection between Cloudflare and the cluster goes through an encrypted tunnel, so the lack of origin TLS is not a significant security risk.
 
-## Adding Let's Encrypt certificates (future)
+## Let's Encrypt certificates
 
-To add proper TLS certificates for apps (not just Rancher), you would:
+A `letsencrypt-prod` ClusterIssuer already exists on the cluster (`kubectl get clusterissuer`). It was created like this:
 
-1. Create a ClusterIssuer for Let's Encrypt:
+1. The ClusterIssuer:
    ```yaml
    apiVersion: cert-manager.io/v1
    kind: ClusterIssuer
@@ -106,4 +106,4 @@ To add proper TLS certificates for apps (not just Rancher), you would:
 
 3. cert-manager will automatically provision and renew the certificate.
 
-This has not been set up for general use yet, but the infrastructure (cert-manager) is already in place.
+Most apps don't need this, because Cloudflare terminates TLS at the edge.

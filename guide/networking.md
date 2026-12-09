@@ -8,7 +8,7 @@ All nodes are on the same local network:
 |---|---|
 | Subnet | 192.168.136.0/20 |
 | Gateway | 192.168.128.1 |
-| Node IP range | 192.168.136.145 – 192.168.136.149 |
+| Node IP range | 192.168.136.145 – 192.168.136.155 (nst-n1 to nst-n11) |
 | Kubernetes API | 192.168.136.145:6443 |
 | Pod CIDR | 10.42.0.0/16 (K3s default) |
 | Service CIDR | 10.43.0.0/16 (K3s default) |
@@ -138,5 +138,5 @@ sudo ss -tulpn
 kubectl -n kube-system get svc traefik
 
 # Test HTTP routing locally (on nst-n1)
-curl -i -H "Host: whoami.nstsdc.org" http://127.0.0.1
+curl -i -H "Host: status.nstsdc.org" http://127.0.0.1
 ```

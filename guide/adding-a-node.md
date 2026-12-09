@@ -4,7 +4,7 @@ This guide walks through adding a new physical machine to the cluster as a worke
 
 ## Prerequisites
 
-- A machine with Ubuntu Server installed
+- A machine with Ubuntu Server 26.04 LTS installed (all nodes run 26.04)
 - Network connectivity to the campus LAN
 - An available static IP in the 192.168.136.x range
 - SSH access to the new machine and to nst-n1
@@ -13,7 +13,7 @@ This guide walks through adding a new physical machine to the cluster as a worke
 
 Install Ubuntu Server on the new machine. During installation:
 
-- Choose a hostname following the pattern: `nst-n6`, `nst-n7`, etc.
+- Choose a hostname following the pattern: `nst-n12`, `nst-n13`, etc. (nst-n1 to nst-n11 are taken)
 - Set the default boot target to `multi-user.target` (no GUI)
 - Create a user account
 
@@ -36,7 +36,7 @@ network:
   ethernets:
     enp2s0:
       addresses:
-        - 192.168.136.150/20    # use the next available IP
+        - 192.168.136.156/20    # next free IP after nst-n11 (.155)
       routes:
         - to: default
           via: 192.168.128.1
@@ -64,13 +64,13 @@ ping 8.8.8.8           # should reach the internet
 ## Step 3: Set the hostname
 
 ```bash
-sudo hostnamectl set-hostname nst-n6
+sudo hostnamectl set-hostname nst-n12
 ```
 
 Edit `/etc/hosts` to include the new hostname:
 
 ```bash
-echo "192.168.136.150 nst-n6" | sudo tee -a /etc/hosts
+echo "192.168.136.156 nst-n12" | sudo tee -a /etc/hosts
 ```
 
 ## Step 4: Get the join token
@@ -88,10 +88,10 @@ Copy the token.
 On the new node:
 
 ```bash
-curl -sfL https://get.k3s.io | K3S_URL=https://192.168.136.145:6443 K3S_TOKEN=<TOKEN> sh -
+curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.36.5+k3s1 K3S_URL=https://192.168.136.145:6443 K3S_TOKEN=<TOKEN> sh -
 ```
 
-This installs K3s in agent (worker) mode and joins the cluster.
+This installs K3s in agent (worker) mode and joins the cluster. Pin `INSTALL_K3S_VERSION` to the version the rest of the cluster runs (`kubectl get nodes`), so the new node doesn't come up on a newer release than the control plane.
 
 ## Step 6: Verify the node joined
 
@@ -106,17 +106,21 @@ The new node should appear as `Ready` within a minute.
 ## Step 7: Label the node
 
 ```bash
-kubectl label node nst-n6 role=compute --overwrite
+kubectl label node nst-n12 role=compute --overwrite
 ```
 
-This allows JupyterHub and other workloads with `nodeSelector: { role: compute }` to schedule pods on this node.
+For a GPU node, skip `role=compute`; the NVIDIA GPU Operator labels it automatically (`nvidia.com/gpu.present=true`) and installs the driver. Add a `nvidia.com/gpu` taint if only GPU workloads should run there.
+
+## Step 7b: Set up user accounts
+
+Onboard the node into [grantctl](https://github.com/nst-sdc/grantctl) from nst-n1 so admins and instructors get the same accounts and sudo rules as on every other node. Don't create users on the node by hand.
 
 ## Step 8: Verify workloads can schedule
 
 Check that system pods (like svclb-traefik) are running on the new node:
 
 ```bash
-kubectl get pods -A -o wide | grep nst-n6
+kubectl get pods -A -o wide | grep nst-n12
 ```
 
 You should see at least `svclb-traefik` pods.
@@ -125,15 +129,18 @@ You should see at least `svclb-traefik` pods.
 
 Add the new node to:
 - The node inventory in these docs
-- Any monitoring or alerting configurations
+- The [Node Inventory](/guide/nodes) page
+- Gatus / monitoring, if you add per-node checks
 - The `allnodes` script if it uses a hardcoded node list
 
 ## Post-setup checklist
 
 - [ ] Static IP configured and tested
 - [ ] Hostname set
+- [ ] K3s version matches the cluster
 - [ ] K3s agent installed and joined
 - [ ] Node shows `Ready` in kubectl
-- [ ] Node labeled `role=compute`
+- [ ] Node labeled `role=compute` (or GPU labels present)
+- [ ] Node onboarded into grantctl
 - [ ] svclb-traefik pod running on the node
 - [ ] Documentation updated
