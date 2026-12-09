@@ -5,6 +5,7 @@ export default withMermaid(defineConfig({
   title: 'NST Compute Cluster',
   description: 'Documentation for the Newton School of Technology Compute Cluster',
   base: process.env.VITEPRESS_BASE || '/',
+  srcExclude: ['README.md', 'RESTRUCTURE.md'],
   
   mermaid: {},
   mermaidPlugin: {
@@ -101,7 +102,7 @@ export default withMermaid(defineConfig({
             { text: 'Troubleshooting', link: '/reference/troubleshooting' },
             { text: 'Tips & Tricks', link: '/reference/tips' },
             { text: 'Aspirations', link: '/reference/aspirations' },
-            { text: 'Project Ideas', link: '/reference/project-ideas' },
+                  { text: 'Project Ideas', link: '/reference/project-ideas' },
             { text: 'Credits', link: '/reference/credits' },
           ]
         },

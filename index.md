@@ -30,6 +30,12 @@ features:
     details: Use NST Init to deploy your containerized apps, or go hands-on with kubectl in your own namespace. Forgejo for Git, Zulip for chat, n8n for automation.
 ---
 
+::: warning Cluster restructure: 12 and 13 December 2026
+We're restructuring the cluster this weekend. Students get personal VMs for experiments, and production apps move to a simpler deploy-on-push pipeline. Some apps will restart during the maintenance windows (Saturday 10:00 to 14:00 and Sunday 10:00 to 13:00 IST).
+
+[Read the restructure plan on GitHub →](https://github.com/nst-sdc/nst-cluster-docs/blob/main/RESTRUCTURE.md)
+:::
+
 ## What's running
 
 More than 50 apps and services are live on the cluster. See [Apps & Services](/services/) for every URL and its status.
