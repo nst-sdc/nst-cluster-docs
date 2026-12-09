@@ -1,8 +1,7 @@
 # Cluster Restructure Plan
 
-::: warning Status: planned
-This is the plan for restructuring the cluster, written on **9 December 2026**. The first maintenance weekend is **Saturday 12 and Sunday 13 December 2026 (IST)**. Nothing on this page has been done yet. Update the checkboxes and the [decision log](#decision-log) as the work happens.
-:::
+> [!WARNING]
+> **Status: planned.** This is the plan for restructuring the cluster, written on **9 December 2026**. The first maintenance weekend is **Saturday 12 and Sunday 13 December 2026 (IST)**. Nothing on this page has been done yet. Update the checkboxes and the [decision log](#decision-log) as the work happens.
 
 ## Why we're doing this
 
@@ -192,7 +191,9 @@ The **point of no return** is wiping n8 to n11 for Proxmox (Phase 2, step 1). Up
 
 Message students who run apps on n8 to n11 directly. Owners with stateful apps (`s-harsh`, `s-codemaverick`, `s-prabhav`, `nst-events`, `opensource-tracker`, `p2p`) should know their app will restart.
 
-::: details Announcement template (first notice)
+<details>
+<summary>Announcement template (first notice)</summary>
+
 **Cluster maintenance: Sat 12 and Sun 13 December**
 
 We're restructuring the NST cluster this weekend.
@@ -202,7 +203,8 @@ We're restructuring the NST cluster this weekend.
 **Sunday 13 Dec, 10:00 to 13:00 IST.** Student SSH logins to cluster machines end. If you use a node login for experiments, you'll get a personal VM instead (details next week). Deployed apps are not affected.
 
 Please don't deploy or change apps during these windows. Questions or worries: reply here before Friday.
-:::
+
+</details>
 
 ### Pre-checks (Fri 11 Dec, and again Sat 09:30)
 
@@ -253,7 +255,7 @@ Store everything **off** n8 to n11, and ideally off the cluster.
   kubectl -n longhorn-system patch nodes.longhorn.io nst-n6 --type merge -p '{"spec":{"allowScheduling":true}}'
   kubectl -n longhorn-system patch nodes.longhorn.io nst-n7 --type merge -p '{"spec":{"allowScheduling":true}}'
   ```
-- [ ] Remove the old nst-n2 from Longhorn and k3s before Krushn reinstalls it, so its stale replicas get rebuilt elsewhere: Longhorn UI → Node nst-n2 → disable scheduling, evict, then delete; then `kubectl delete node nst-n2`. Wait for degraded volumes to turn healthy. After the reinstall, rejoin it with the [Adding a Node](/guide/adding-a-node) guide; it adds 4 CPU / 8 GB to k3s, which helps after n8 to n11 leave.
+- [ ] Remove the old nst-n2 from Longhorn and k3s before Krushn reinstalls it, so its stale replicas get rebuilt elsewhere: Longhorn UI → Node nst-n2 → disable scheduling, evict, then delete; then `kubectl delete node nst-n2`. Wait for degraded volumes to turn healthy. After the reinstall, rejoin it with the [Adding a Node](https://docs.nstsdc.org/guide/adding-a-node.html) guide; it adds 4 CPU / 8 GB to k3s, which helps after n8 to n11 leave.
 - [ ] The 2 faulted volumes (`s-harsh/data-nango-postgres-0`, `s-vaibhav7000/home`) are empty; delete them after a check with their owners.
 
 ---
@@ -346,9 +348,8 @@ Before the nodes are wiped, rollback is simple: `kubectl uncordon` the nodes (or
 
 ## Phase 2: Proxmox VE on n8 to n11 (Sat 14:00 to 20:00)
 
-::: danger Point of no return
-Step 2.1 wipes the disks. Only start once Phase 1 checks pass and backups are confirmed readable.
-:::
+> [!CAUTION]
+> **Point of no return.** Step 2.1 wipes the disks. Only start once Phase 1 checks pass and backups are confirmed readable.
 
 ### 2.1 Install
 
@@ -386,7 +387,7 @@ Student VMs must not be able to reach the k3s nodes or the campus LAN.
 
 ### Phase 2 rollback
 
-Reinstall Ubuntu and rejoin k3s with the [Adding a Node](/guide/adding-a-node) guide. Restore any local-path data from the Friday backups.
+Reinstall Ubuntu and rejoin k3s with the [Adding a Node](https://docs.nstsdc.org/guide/adding-a-node.html) guide. Restore any local-path data from the Friday backups.
 
 ---
 
@@ -433,7 +434,7 @@ Re-add users with `usermod -U -e ''` and restore `sudoers.d` from the backup tar
 - [ ] Longhorn: all volumes healthy; a test backup to the backup target succeeds.
 - [ ] Recurring Longhorn **backup** jobs (not just snapshots) exist for databases: daily, retain 7.
 - [ ] A student test account can't SSH to any node and can't use the k3s API.
-- [ ] Docs updated: [Node Inventory](/guide/nodes), [Apps & Services](/services/), [Accessing the Cluster](/guide/access), and the decision log below.
+- [ ] Docs updated: [Node Inventory](https://docs.nstsdc.org/guide/nodes.html), [Apps & Services](https://docs.nstsdc.org/services/), [Accessing the Cluster](https://docs.nstsdc.org/guide/access.html), and the decision log below.
 - [ ] Send "Maintenance complete" with links to what's new.
 
 ---
