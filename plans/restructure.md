@@ -53,7 +53,7 @@ flowchart TB
 | Node | Today | After the restructure |
 |---|---|---|
 | nst-n1 (8c, 16 GB) | k3s control plane, jump host | Unchanged. Still the only public entry point. Student logins removed. |
-| nst-n2 (4c, 8 GB) | NotReady since Oct 2026 | Repair or remove from k3s (see [open questions](#open-questions)). |
+| nst-n2 (4c, 8 GB) | NotReady since Oct 2026 | Krushn reinstalls it and rejoins it to k3s as a worker. |
 | nst-n3, nst-n4 (4c, 8 GB) | k3s workers | k3s workers |
 | nst-n5 (8 GB) | Unreachable, not in cluster | Unchanged (candidate spare / Proxmox 5th node later) |
 | nst-n6, nst-n7 (24c, 64 GB, RTX PRO 4000) | GPU workers (nst-n6 tainted GPU-only) | GPU **and** general workers. They carry most of the production load. |
@@ -85,17 +85,37 @@ Snapshot from the cluster on 9 December 2026. Re-check these on the day.
 
 ## Open questions
 
-Decide these before Saturday. The defaults are what this plan assumes.
+Krushn answered the first batch on 9 December (see the [decision log](#decision-log)). These are still open:
 
 | # | Question | Default in this plan |
 |---|---|---|
-| 1 | Which 4 machines become Proxmox? | nst-n8 to nst-n11 (newest CPUs, identical hardware, VT-x confirmed). The alternative is n2 to n5, but two of those are down and they have older CPUs. |
-| 2 | How many students need a VM at the same time? | Unknown. With 8 GB RAM per node, the Proxmox cluster fits about **10 to 12 small VMs (2 GB)** or **25 to 40 LXC containers (512 MB to 1 GB)** at once. A RAM upgrade (32 GB per node) would roughly quadruple that. |
-| 3 | Where do backups go? | There is no off-node backup target. Default: an NFS or S3 (MinIO) target on a disk **outside** the nodes being wiped, ideally a USB disk or another machine. As a stopgap, a directory on nst-n7's 957 GB disk. |
-| 4 | Is nst-n2 coming back? | Remove it from Longhorn and k3s this weekend so its dead replicas stop blocking volumes. Re-add later with the [Adding a Node](/guide/adding-a-node) guide. |
-| 5 | Who keeps node and `sudo` access? | Only named admins. The list needs a decision from Krushn. |
-| 6 | Student deploy pipeline: Kubero, extend NST Init, or custom? | Evaluate Kubero first (Phase 5). NST Init already exists in `apps` and could become the front end. |
-| 7 | How do students sign in to Proxmox? | OpenID Connect against the college Google Workspace (or GitHub), via Cloudflare Access in front of `pve.nstsdc.org`. |
+| 1 | Where do backups go? | Undecided. See [Backup options](#backup-options) below. Something must be in place before Saturday's window. |
+| 2 | Who are the ~6 people who keep `sudo`? | Names needed before Window 2 (Sunday). |
+| 3 | Student deploy pipeline: Kubero, extend NST Init, or custom? | Evaluate Kubero first (Phase 5). NST Init already exists in `apps` and could become the front end. |
+| 4 | How do students sign in to Proxmox? | OpenID Connect against the college Google Workspace (or GitHub), via Cloudflare Access in front of `pve.nstsdc.org`. |
+
+### Proxmox capacity (starting small)
+
+We start with nst-n8 to nst-n11 and add machines as usage grows. With 8 GB RAM per node (about 6 GB usable after Proxmox itself), the four nodes fit roughly **10 to 12 small VMs (2 GB)** or **25 to 40 LXC containers (512 MB to 1 GB)** running at the same time. Watch RAM use in the Proxmox UI over the first few weeks; the cheapest way to grow is more RAM per node (the i5-9500 boards take 32 GB or more), then more nodes (nst-n5, or nst-n3/n4 if k3s can spare them).
+
+### Backup options
+
+"Backups" here means three things, in order of importance:
+
+1. **App data on Longhorn volumes**: the Postgres databases (NST Events, OpenSource HQ, Forgejo, n8n, Zulip), the class MongoDB, Gatus, Forgejo repos. Today Longhorn only keeps **snapshots on the same disks**, so a dead disk or a wiped node loses them. Longhorn needs a *backup target* (NFS or S3) to copy volumes somewhere else.
+2. **Cluster state**: the k3s SQLite database, server token and TLS certs on nst-n1, plus the Sealed Secrets key. Without these, rebuilding the cluster means redeploying everything by hand.
+3. **Logical database dumps** (`pg_dump`, `mongodump`): small, portable, restorable into a fresh install.
+
+Where to put them:
+
+| Option | Cost | Pros | Cons |
+|---|---|---|---|
+| **Cloudflare R2** (S3-compatible) | ~$0.015/GB-month, no egress fees, 10 GB free | Off-site, survives anything on campus; Longhorn speaks S3 natively; we already use Cloudflare | Needs a payment method on the Cloudflare account; restore speed limited by campus uplink |
+| **Backblaze B2 / AWS S3** | B2 ~$0.006/GB-month; S3 more | Same as R2 | Egress fees on restore (S3); another account to manage |
+| **External USB disk or NAS on campus** (NFS or MinIO) | One-off, a 2 to 4 TB disk | Fast backups and restores over the LAN; no recurring cost | Same building as the cluster; someone has to own the box |
+| **Stopgap: directory on nst-n7's 957 GB disk** (NFS export) | Free | Can be set up today | Not really a backup if nst-n7 dies; use only for this weekend |
+
+**Recommendation:** for this weekend, use whichever of a USB disk on a spare machine or the nst-n7 stopgap is ready by Friday, so the migration has a safety net. After the weekend, add **Cloudflare R2** as the Longhorn backup target with daily backups of database volumes (retain 7) and weekly backups of everything else (retain 4), and keep a local NAS copy if one turns up. Size estimate: the Longhorn volumes total about 570 GiB provisioned, but actual used data is likely a fraction of that; check in the Longhorn UI before choosing.
 
 ## Timeline at a glance
 
@@ -155,7 +175,7 @@ Store everything **off** n8 to n11, and ideally off the cluster.
     /var/lib/rancher/k3s/server/token /var/lib/rancher/k3s/server/tls /etc/rancher/k3s
   ```
   Copy both off the node.
-- [ ] **Longhorn backup target.** Configure one (open question 3), then back up every attached volume:
+- [ ] **Longhorn backup target.** Configure one (see [Backup options](#backup-options)), then back up every attached volume:
   ```bash
   kubectl -n longhorn-system patch backuptargets.longhorn.io default --type merge \
     -p '{"spec":{"backupTargetURL":"nfs://<host>:/<path>"}}'
@@ -184,7 +204,7 @@ Store everything **off** n8 to n11, and ideally off the cluster.
   kubectl -n longhorn-system patch nodes.longhorn.io nst-n6 --type merge -p '{"spec":{"allowScheduling":true}}'
   kubectl -n longhorn-system patch nodes.longhorn.io nst-n7 --type merge -p '{"spec":{"allowScheduling":true}}'
   ```
-- [ ] Remove nst-n2 from Longhorn so its stale replicas get rebuilt elsewhere: Longhorn UI → Node nst-n2 → disable scheduling, evict, then delete. Wait for degraded volumes to turn healthy.
+- [ ] Remove the old nst-n2 from Longhorn and k3s before Krushn reinstalls it, so its stale replicas get rebuilt elsewhere: Longhorn UI → Node nst-n2 → disable scheduling, evict, then delete; then `kubectl delete node nst-n2`. Wait for degraded volumes to turn healthy. After the reinstall, rejoin it with the [Adding a Node](/guide/adding-a-node) guide; it adds 4 CPU / 8 GB to k3s, which helps after n8 to n11 leave.
 - [ ] Decide what to do with the 2 faulted volumes (`pvc-5a244ae1…`, `pvc-b75afee6…`): find their owners, then salvage or delete.
 
 ---
@@ -325,7 +345,7 @@ Reinstall Ubuntu and rejoin k3s with the [Adding a Node](/guide/adding-a-node) g
 
 ### 3.1 Node logins
 
-- [ ] Agree the admin list (open question 5).
+- [ ] Confirm the list of about 6 admins who keep `sudo` (open question 2). Nobody else gets direct machine access: everyone else uses apps, VMs and containers only.
 - [ ] On every k3s node: lock or remove all other accounts (`usermod -L -e 1 <user>`), remove them from `sudo` and `instructors`, and clear `/etc/sudoers.d/` entries that aren't for admins.
 - [ ] Restrict SSH: `AllowGroups clusteradmins` in `/etc/ssh/sshd_config.d/`. Keep the Cloudflare SSH route for admins only.
 - [ ] Tighten the kubeconfig: set `write-kubeconfig-group` in `/etc/rancher/k3s/config.yaml` to the admin group and restart k3s (brief API blip).
@@ -394,7 +414,7 @@ Goal: a student signs in with GitHub, picks a repo, and every push builds and de
 
 - Move k3s from SQLite to embedded etcd and add a second and third server, so nst-n1 isn't a single point of failure.
 - RAM upgrade for the Proxmox nodes.
-- Bring nst-n2 and nst-n5 back (as k3s workers or a 5th Proxmox node).
+- Bring nst-n5 back (as a k3s worker or a 5th Proxmox node).
 
 ---
 
@@ -407,3 +427,7 @@ Goal: a student signs in with GitHub, picks a repo, and every push builds and de
 | 9 Dec 2026 | Four machines become a Proxmox cluster for student experiment VMs (CPU-only). |
 | 9 Dec 2026 | GPUs stay in k3s: HAMi slices, a JupyterHub GPU notebook portal with idle culling, and Kueue queues with instructor priority. |
 | 9 Dec 2026 | Overleaf, Prometheus and Loki stay broken until the restructure, then get fixed in Phase 4. |
+| 9 Dec 2026 | Proxmox starts small with nst-n8 to nst-n11; add machines as usage grows. |
+| 9 Dec 2026 | After the migration, only about 6 people have `sudo`. Nobody else gets direct machine access, only apps, VMs and containers. |
+| 9 Dec 2026 | Krushn reinstalls nst-n2. |
+| 9 Dec 2026 | Backup target still to be chosen (options listed above). |
