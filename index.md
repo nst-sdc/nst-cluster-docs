@@ -11,7 +11,7 @@ hero:
       link: /guide/
     - theme: alt
       text: Apps & Services
-      link: /services/directory
+      link: /services/
     - theme: alt
       text: Reference
       link: /reference/
@@ -32,7 +32,7 @@ features:
 
 ## What's running
 
-More than 50 apps and services are live on the cluster. See the full [Apps & Services Directory](/services/directory) for every URL and its status.
+More than 50 apps and services are live on the cluster. See [Apps & Services](/services/) for every URL and its status.
 
 | | |
 |---|---|
